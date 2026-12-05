@@ -1,6 +1,11 @@
 from __future__ import annotations
 
 DOMAIN = "cuktech_10u"
+SCREEN_TIMEOUT_PROPERTY = "screen_save_time"
+# MIoT SIID 2, PIID 6; source mapping, not a zero-based enum.
+# kairui1108/cuktech-ble-ha-integration const.py at dd88486766a2f3d414ec63af178dd32a64ed54cf.
+SCREEN_TIMEOUT_OPTIONS = {"1 minute": 5, "5 minutes": 1, "10 minutes": 2, "30 minutes": 3, "Always on": 4}
+SCREEN_TIMEOUT_VALUES = {value: label for label, value in SCREEN_TIMEOUT_OPTIONS.items()}
 DEVICE_NAME = "CUKTECH 10 Ultra"
 
 CONF_ADDRESS = "address"

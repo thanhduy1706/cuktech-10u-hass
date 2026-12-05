@@ -133,7 +133,16 @@ class Cuktech10UCoordinator(DataUpdateCoordinator[CuktechUpdate]):
             self.async_update_listeners()
 
     async def async_set_usb_a_low_current(self, enabled: bool) -> None:
+        if type(enabled) is not bool:
+            raise ValueError("USB-A low-current setting must be boolean")
         await self._client.async_set_uint8_property(15, 1 if enabled else 0, marker=bytes.fromhex("0100"))
+
+    async def async_set_screen_timeout(self, option: str) -> None:
+        from .const import SCREEN_TIMEOUT_OPTIONS
+
+        if not isinstance(option, str) or option not in SCREEN_TIMEOUT_OPTIONS:
+            raise ValueError(f"Invalid screen timeout option: {option!r}")
+        await self._client.async_set_uint8_property(6, SCREEN_TIMEOUT_OPTIONS[option])
 
     async def async_set_scene_mode(self, option: str) -> None:
         if not isinstance(option, str) or option not in SCENE_MODE_OPTIONS:
@@ -143,7 +152,8 @@ class Cuktech10UCoordinator(DataUpdateCoordinator[CuktechUpdate]):
     def is_usb_a_low_current_enabled(self) -> bool | None:
         if self.data is None or USB_A_LOW_CURRENT_PROPERTY not in self.data.properties:
             return None
-        return bool(self.data.properties[USB_A_LOW_CURRENT_PROPERTY])
+        value = self.data.properties[USB_A_LOW_CURRENT_PROPERTY]
+        return bool(value) if type(value) is int and value in (0, 1) else None
 
     def _current_port_mask(self) -> int:
         if not self.property_is_fresh("port_ctl"):

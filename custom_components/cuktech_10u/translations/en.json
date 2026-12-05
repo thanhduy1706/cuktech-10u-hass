@@ -117,6 +117,9 @@
     "select": {
       "scene_mode": {
         "name": "Charging scene"
+      },
+      "screen_timeout": {
+        "name": "Screen timeout"
       }
     }
   },
