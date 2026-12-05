@@ -1,11 +1,25 @@
-# CUKTECH 10 Ultra for Home Assistant
+<div align="center">
+
+# CUKTECH 10 Ultra
+
+### Local Bluetooth. Native Home Assistant.
+
+Monitor four charging ports, track estimated energy and control output directly from Home Assistant.
 
 [![Offline integration tests](https://github.com/thanhduy1706/cuktech-10u-hass/actions/workflows/test.yml/badge.svg)](https://github.com/thanhduy1706/cuktech-10u-hass/actions/workflows/test.yml)
-[![Release](https://img.shields.io/github/v/release/thanhduy1706/cuktech-10u-hass?include_prereleases)](https://github.com/thanhduy1706/cuktech-10u-hass/releases)
+[![Release](https://img.shields.io/github/v/release/thanhduy1706/cuktech-10u-hass)](https://github.com/thanhduy1706/cuktech-10u-hass/releases)
+[![Transport: local BLE](https://img.shields.io/badge/Transport-local_BLE-00A4B4)](#before-you-install)
+[![Home Assistant custom integration](https://img.shields.io/badge/Home_Assistant-custom_integration-18BCF2?logo=homeassistant&logoColor=white)](#installation)
 
-Local Bluetooth monitoring and controls for the **CUKTECH 10 Ultra (AD1204 / `njcuk.fitting.ad1204`)**, with English entity names and charging-scene options.
+[![Open this repository in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=thanhduy1706&repository=cuktech-10u-hass&category=integration)
 
-**The maintainer reports the mod working on their own hardware.** The public release is currently `v0.1.1-experimental`; automated regression coverage is independently reproducible on **Home Assistant 2026.11.3**. Other firmware and HA versions may behave differently. This repository is a custom integration, not part of Home Assistant Core or the HACS default catalog.
+**[Install](#installation) · [Screenshots](#screenshots) · [Features](#features) · [Troubleshooting](#troubleshooting) · [Releases](https://github.com/thanhduy1706/cuktech-10u-hass/releases)**
+
+</div>
+
+Built for the **CUKTECH 10 Ultra (AD1204 / `njcuk.fitting.ad1204`)**, with English entity names and charging-scene options. **The maintainer reports the mod working on their own hardware.** Automated regression coverage is reproducible on **Home Assistant 2026.11.3**; other firmware and HA versions may behave differently.
+
+> **Community integration.** Not affiliated with CUKTECH or Xiaomi, not part of Home Assistant Core and not listed in the HACS default catalog. The HACS button opens this custom repository; it requires HACS to be installed. The **v1.0.0 stable release is being prepared**—check the release page for published downloads.
 
 ## Screenshots
 
@@ -45,16 +59,20 @@ Communication with the charger is local over BLE. This integration has **no Xiao
 
 ### HACS custom repository
 
+[![Open this repository in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=thanhduy1706&repository=cuktech-10u-hass&category=integration)
+
+With HACS already installed, use the button above to open this repository. Prefer manual setup? Follow the same steps below:
+
 1. In HACS, open the menu → **Custom repositories**.
 2. Add `https://github.com/thanhduy1706/cuktech-10u-hass` with category **Integration**.
-3. Find **CUKTECH 10 Ultra**, open its download dialog, and enable **Show beta versions** if the prerelease is not listed. Select `v0.1.1-experimental` (or a newer release after reading its notes).
+3. Find **CUKTECH 10 Ultra** and select the latest published stable version. The stable release line starts at **v1.0.0**; read the release notes before updating.
 4. Download, restart Home Assistant, then follow **Add the charger** below.
 
 HACS uses the repository's `custom_components/cuktech_10u` directory; the downloadable ZIP is for manual installation. The layout and metadata pass offline HACS-schema/package checks. An end-to-end installation through the HACS UI has not yet been independently recorded; manual installation is also available.
 
 ### Manual installation
 
-1. Download `cuktech_10u-0.1.1.zip` from the [release page](https://github.com/thanhduy1706/cuktech-10u-hass/releases/tag/v0.1.1-experimental), or download the repository source for a specific revision.
+1. Download the integration ZIP attached to the latest stable release on the [release page](https://github.com/thanhduy1706/cuktech-10u-hass/releases), or download the repository source for a specific revision. The upcoming stable version is **v1.0.0**; use only artifacts actually listed on that page.
 2. Extract/copy **only** `custom_components/cuktech_10u` into your Home Assistant configuration directory. The final path must be:
 
    ```text
