@@ -3,6 +3,11 @@
 </p>
 <h1 align="center">CUKTECH 10 Ultra<br>for Home Assistant</h1>
 <p align="center">Local Bluetooth telemetry and charging controls for the AD1204 charger.</p>
+<p align="center">
+  <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=thanhduy1706&amp;repository=cuktech-10u-hass&amp;category=integration"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open this custom repository in HACS" height="32"></a>
+  <a href="https://my.home-assistant.io/redirect/config_flow_start/?domain=cuktech_10u"><img src="https://my.home-assistant.io/badges/config_flow_start.svg" alt="Add CUKTECH 10 Ultra to Home Assistant" height="32"></a>
+</p>
+<p align="center"><small>Install the integration from the HACS custom repository and restart Home Assistant before using the setup button. HACS must already be installed; manual installation is also available below.</small></p>
 <p align="center"><a href="#installation">Install</a> · <a href="#entities">Entities</a> · <a href="#troubleshooting">Troubleshooting</a> · <a href="https://github.com/thanhduy1706/cuktech-10u-hass/releases">Releases</a></p>
 
 ---
