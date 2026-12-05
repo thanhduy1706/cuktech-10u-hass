@@ -23,4 +23,4 @@ if __name__ == '__main__':
     names = build(destination)
     print(json.dumps({'artifact': str(destination), 'file_count': len(names), 'files': names,
                       'sha256': hashlib.sha256(destination.read_bytes()).hexdigest(),
-                      'scope': 'experimental component-only archive; licensing permission not established'}, indent=2))
+                      'scope': 'community component-only archive; preserves upstream unspecified-license notice'}, indent=2))

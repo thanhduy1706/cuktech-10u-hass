@@ -11,7 +11,7 @@ docker pull ghcr.io/home-assistant/home-assistant@sha256:24e541ddae5818bf8eb2789
 sh scripts/test.sh
 ```
 
-The script asserts HA **2026.11.3** and runs all 68 tests. It uses no network inside the test container, a read-only source/root, an unprivileged UID, dropped capabilities and temporary scratch. No HA service restart or physical BLE access is needed. The persistence test launches two real HA Python processes using temporary SQLite/restore storage; telemetry and transport remain synthetic. Expected injected-failure tracebacks may appear even when the suite passes; check the final result and exit status.
+The script asserts HA **2026.11.3** and runs all 77 tests. It uses no network inside the test container, a read-only source/root, an unprivileged UID, dropped capabilities and temporary scratch. No HA service restart or physical BLE access is needed. The persistence test launches two real HA Python processes using temporary SQLite/restore storage; telemetry and transport remain synthetic. Expected injected-failure tracebacks may appear even when the suite passes; check the final result and exit status.
 
 ## Build the manual-install ZIP
 

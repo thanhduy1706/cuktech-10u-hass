@@ -19,7 +19,7 @@ Monitor four charging ports, track estimated energy and control output directly 
 
 Built for the **CUKTECH 10 Ultra (AD1204 / `njcuk.fitting.ad1204`)**, with English entity names and charging-scene options. **The maintainer reports the mod working on their own hardware.** Automated regression coverage is reproducible on **Home Assistant 2026.11.3**; other firmware and HA versions may behave differently.
 
-> **Community integration.** Not affiliated with CUKTECH or Xiaomi, not part of Home Assistant Core and not listed in the HACS default catalog. The HACS button opens this custom repository; it requires HACS to be installed. The **v1.0.0 stable release is being prepared**—check the release page for published downloads.
+> **Community integration.** Not affiliated with CUKTECH or Xiaomi, not part of Home Assistant Core and not listed in the HACS default catalog. The HACS button opens this custom repository; it requires HACS to be installed. **[v1.0.0 is the stable release](https://github.com/thanhduy1706/cuktech-10u-hass/releases/tag/v1.0.0)**.
 
 ## Screenshots
 
@@ -44,6 +44,7 @@ The captures show the observed idle state (0 W), not simulated charging data or 
 | Status | Per-port “supplying power” binary sensors |
 | Controls | Individual C1/C2/C3/USB-A output switches and USB-A low-current switch |
 | Charging scene | **AI Smart**, **Digital Ecosystem**, **Ultra-fast Single Charging**, **Balanced Output** |
+| Screen timeout | 1, 5, 10 or 30 minutes, or **Always on**, using the source-defined device setting |
 | Refresh | Read-only telemetry polling, configurable from **5–300 seconds** (default **10**) |
 
 Communication with the charger is local over BLE. This integration has **no Xiaomi account sign-in or cloud token-fetching service**. It accepts a device token you already own, or imports one from supported integrations on the same HA instance.
@@ -72,7 +73,7 @@ HACS uses the repository's `custom_components/cuktech_10u` directory; the downlo
 
 ### Manual installation
 
-1. Download the integration ZIP attached to the latest stable release on the [release page](https://github.com/thanhduy1706/cuktech-10u-hass/releases), or download the repository source for a specific revision. The upcoming stable version is **v1.0.0**; use only artifacts actually listed on that page.
+1. Download `cuktech_10u.zip` attached to the [v1.0.0 stable release](https://github.com/thanhduy1706/cuktech-10u-hass/releases/tag/v1.0.0), or download the repository source for a specific revision. Verify the ZIP against the attached `SHA256SUMS`.
 2. Extract/copy **only** `custom_components/cuktech_10u` into your Home Assistant configuration directory. The final path must be:
 
    ```text
@@ -112,7 +113,8 @@ Only valid 24-hex-character tokens are candidates. Import does not log in to Xia
 - Live entities require recent observations. Missing, stale or disconnected telemetry becomes **unavailable**, not a fabricated zero. A partial port update does not create a mixed-age total.
 - Energy is estimated from observed power, **not a calibrated billing meter**. Accumulated values survive normal HA restoration and remain readable offline; restart, disconnect and long sampling gaps are not filled with assumed consumption.
 - Switches and the scene selector report observed state rather than optimistic success. Commands depend on fresh properties; pending requests expire and do not replay into a later BLE session. A successful transport write or matching protocol readback is not an electrical measurement.
-- Unknown protocol properties remain raw. There are no advertised PD/PPS protocol selectors, cable identification, attached-device detection, or screen/language controls in this UI.
+- **Screen timeout → Always on** sets the documented screen-timeout enum; it does not silently change the separate idle-screen setting. See [device settings and protocol evidence](docs/device-settings.md).
+- Unknown protocol properties remain raw. There are no advertised PD/PPS protocol selectors, cable identification, attached-device detection or language controls. A genuine temperature field, four-hour USB-A behavior and the exact “ADC Assistant” mapping remain unverified; no guessed sensor, timer or ADC switch is included.
 
 ## Updates and rollback
 
@@ -147,7 +149,7 @@ Still stuck? Open a [bug report](https://github.com/thanhduy1706/cuktech-10u-has
 
 ## Development and validation
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the isolated test/package commands and [SECURITY.md](SECURITY.md) for private reporting guidance. The full **68-test** suite runs against digest-pinned HA **2026.11.3**, including two real HA processes with temporary recorder/restore storage. BLE transport and telemetry in those tests are synthetic; the maintainer's hardware report is separate evidence. See [PUBLICATION.md](PUBLICATION.md) for the original release provenance.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the isolated test/package commands and [SECURITY.md](SECURITY.md) for private reporting guidance. The full **77-test** suite runs against digest-pinned HA **2026.11.3**, including two real HA processes with temporary recorder/restore storage. BLE transport and telemetry in those tests are synthetic; the maintainer's hardware report is separate evidence. See [PUBLICATION.md](PUBLICATION.md) for the original release provenance.
 
 ## Attribution and notice
 

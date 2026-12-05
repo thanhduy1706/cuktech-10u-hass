@@ -24,6 +24,7 @@ from .const import (
     DOMAIN,
     PORT_BITS,
     SCENE_MODE_OPTIONS,
+    SCREEN_TIMEOUT_OPTIONS,
     USB_A_LOW_CURRENT_PROPERTY,
 )
 
@@ -138,8 +139,6 @@ class Cuktech10UCoordinator(DataUpdateCoordinator[CuktechUpdate]):
         await self._client.async_set_uint8_property(15, 1 if enabled else 0, marker=bytes.fromhex("0100"))
 
     async def async_set_screen_timeout(self, option: str) -> None:
-        from .const import SCREEN_TIMEOUT_OPTIONS
-
         if not isinstance(option, str) or option not in SCREEN_TIMEOUT_OPTIONS:
             raise ValueError(f"Invalid screen timeout option: {option!r}")
         await self._client.async_set_uint8_property(6, SCREEN_TIMEOUT_OPTIONS[option])
