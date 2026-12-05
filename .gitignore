@@ -23,6 +23,8 @@ backups/
 snapshots/
 ha_api.py
 *token*
+# Reviewed implementation, not a credential export
+!custom_components/cuktech_10u/token_import.py
 *credential*
 *session*
 config.json

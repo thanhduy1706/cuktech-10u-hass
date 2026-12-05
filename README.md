@@ -1,41 +1,124 @@
-# CUKTECH 10 Ultra — experimental Home Assistant integration
+# CUKTECH 10 Ultra for Home Assistant
 
-User-requested unofficial experimental fork of [archiveduser/cuktech-10u-hass](https://github.com/archiveduser/cuktech-10u-hass), by archiveduser and contributors, baseline `dc1e07219bef03bd8c128dfc0b6de903b190c5d9`.
+[![Offline integration tests](https://github.com/thanhduy1706/cuktech-10u-hass/actions/workflows/test.yml/badge.svg)](https://github.com/thanhduy1706/cuktech-10u-hass/actions/workflows/test.yml)
+[![Release](https://img.shields.io/github/v/release/thanhduy1706/cuktech-10u-hass?include_prereleases)](https://github.com/thanhduy1706/cuktech-10u-hass/releases)
 
-**Experimental prerelease, not stable. Hardware acceptance: NOT RUN. Not HACS approved.**
+Local Bluetooth monitoring and controls for the **CUKTECH 10 Ultra (AD1204 / `njcuk.fitting.ad1204`)**, with English entity names and charging-scene options.
 
-## Attribution and licensing uncertainty
+**The maintainer reports the mod working on their own hardware.** The public release is currently `v0.1.1-experimental`; automated regression coverage is independently reproducible on **Home Assistant 2026.11.3**. Other firmware and HA versions may behave differently. This repository is a custom integration, not part of Home Assistant Core or the HACS default catalog.
 
-No LICENSE was present at the upstream baseline; staging inspection reported GitHub `license: null`. Redistribution permission is **not established**. Public availability is not permission. This user-requested publication does not resolve that uncertainty or grant rights to third-party code. No MIT or replacement license is asserted. Preserve attribution and any applicable notices. See [UPSTREAM-NOTICE.md](UPSTREAM-NOTICE.md). No upstream permission request was made.
+## Features
 
-## Disclaimer
+| Area | Exposed in Home Assistant |
+| --- | --- |
+| Monitoring | Estimated power, voltage and current for C1, C2, C3 and USB-A; total power |
+| Energy | Cumulative estimated kWh for each port and the total, restored across HA restarts |
+| Status | Per-port “supplying power” binary sensors |
+| Controls | Individual C1/C2/C3/USB-A output switches and USB-A low-current switch |
+| Charging scene | **AI Smart**, **Digital Ecosystem**, **Ultra-fast Single Charging**, **Balanced Output** |
+| Refresh | Read-only telemetry polling, configurable from **5–300 seconds** (default **10**) |
 
-Not affiliated with, endorsed, sponsored or supported by Xiaomi or CUKTECH. Product names and trademarks belong to their owners and describe compatibility only. No vendor logos are included.
+Communication with the charger is local over BLE. This integration has **no Xiaomi account sign-in or cloud token-fetching service**. It accepts a device token you already own, or imports one from supported integrations on the same HA instance.
 
-Provided AS IS, without warranty of any kind. Use at your own risk. To the maximum extent permitted by applicable law, authors and contributors disclaim liability for damage, data loss, malfunction or charging interruption. This does not exclude liability that cannot legally be excluded, grant source-code rights, or replace upstream permissions. Do not rely on this integration as a safety mechanism or bypass hardware protections.
+## Before you install
 
-## Features and limits
+- A CUKTECH 10 Ultra / AD1204, powered on and within BLE range. Other CUKTECH models are not claimed compatible.
+- Home Assistant with its [Bluetooth integration](https://www.home-assistant.io/integrations/bluetooth/) configured and a **connectable** BLE adapter or connection-capable Bluetooth proxy. The path must support active GATT connections, not just advertisement forwarding. Proxy-specific compatibility has not been separately qualified here.
+- Your charger's Bluetooth MAC address and **12-byte / 24-hex-character device token**, or an existing supported local token cache (see below).
+- A backup of your HA configuration before installing or updating custom components.
 
-Local Bluetooth communication with the CUKTECH 10 Ultra / AD1204. C1/C2/C3/USB-A switches, USB-A low-current control, four charging scenes, estimated power/voltage/current and total/per-port cumulative energy in kWh. Energy is an estimate, not calibrated billing data.
+## Installation
 
-Recent coherent samples are required for live values; missing telemetry becomes unavailable, not zero. Historical energy remains readable offline. Energy restoration does not bridge restart, disconnect or long gaps. Commands require a fresh observed control mask; queued controls expire and are invalidated across sessions. Requested/pending state is separate from observations. Transport success or matching readback is **not electrical acknowledgement**. Protocol properties 7/17/18/21 remain unresolved; no guessed charging protocols, cables or attached devices are exposed.
+### HACS custom repository
 
-Physical BLE enrollment, reconnect/load readback, firmware/electrical behavior, crash recovery, long-term statistics migrations and wider HA-version support are unverified. No production or hardware installation was performed for this release.
+1. In HACS, open the menu → **Custom repositories**.
+2. Add `https://github.com/thanhduy1706/cuktech-10u-hass` with category **Integration**.
+3. Find **CUKTECH 10 Ultra**, open its download dialog, and enable **Show beta versions** if the prerelease is not listed. Select `v0.1.1-experimental` (or a newer release after reading its notes).
+4. Download, restart Home Assistant, then follow **Add the charger** below.
 
-## Experimental installation
+HACS uses the repository's `custom_components/cuktech_10u` directory; the downloadable ZIP is for manual installation. The layout and metadata pass offline HACS-schema/package checks. An end-to-end installation through the HACS UI has not yet been independently recorded; manual installation is also available.
 
-Use a test HA instance and supported Bluetooth adapter. Back up your configuration. Copy `custom_components/cuktech_10u` into the HA config directory, restart, then add **CUKTECH 10 Ultra** in Devices & services. Enter your own address/token privately in the config flow. Automatic token import may read owner-installed Xiaomi integration configuration on the same instance. Never publish tokens, HA storage, diagnostics or addresses. This repository has HACS-compatible integration layout/metadata only; HACS installation and approval have not been verified. The release ZIP contains only the `custom_components/cuktech_10u/` subtree.
+### Manual installation
 
-## Reproducible software validation
+1. Download `cuktech_10u-0.1.1.zip` from the [release page](https://github.com/thanhduy1706/cuktech-10u-hass/releases/tag/v0.1.1-experimental), or download the repository source for a specific revision.
+2. Extract/copy **only** `custom_components/cuktech_10u` into your Home Assistant configuration directory. The final path must be:
 
-Requires Docker. Run from the repository root:
+   ```text
+   <HA configuration directory>/
+   └── custom_components/
+       └── cuktech_10u/
+           ├── __init__.py
+           ├── manifest.json
+           ├── token_import.py
+           └── …
+   ```
 
-```sh
-sh scripts/test.sh
-```
+   Do not create a nested `cuktech_10u/custom_components/cuktech_10u` directory. No YAML platform configuration is needed.
+3. Restart Home Assistant.
 
-The runner uses digest-pinned Home Assistant **2026.11.3**, UID/GID 65534, no network, read-only source/root, dropped capabilities and private scratch. Pre-pull the pinned image if necessary; the test container itself has no network. CI runs the same full suite, not a stub.
+### Add the charger
 
-**68 tests** cover synthetic BLE/GATT boundaries, command expiration, failure cleanup, freshness, energy and metadata/package structure. Fixtures use deliberately synthetic addresses/tokens, never production data. The actual HA recorder/RestoreSensor test starts **two separate HA Python processes**, sharing only temporary SQLite and restore storage. It verifies `0.000139 kWh` restoration, a null startup integration baseline, no downtime accumulation and silent power becoming unavailable. HA persistence is real; telemetry/time and transport are synthetic. This is not a production restart or hardware test.
+1. Open **Settings → Devices & services → Add integration → CUKTECH 10 Ultra**.
+2. Allow the initial Bluetooth scan to complete. Select the discovered charger, or enter its Bluetooth MAC address manually.
+3. Enter its **24-character hexadecimal token**, or leave the token empty to attempt local import.
+4. Submit and wait for connection/authentication. The device is added only after validation succeeds.
+5. Open the device to view entities. Use the integration's **Configure** action to change the telemetry refresh interval; this option does not change charging settings.
 
-An additional independently reviewed five-energy-sensor lab recorded exact restoration and no restart/disconnect/gap bridging, but its private logs/databases are deliberately not published. The independent software review approved the original component fingerprint `808752910a153b645d56c537144152f2eda7c838215ea57a22a6dca751af1a59`; see `PUBLICATION.md` for release metadata differences. Review does not establish licensing permission or hardware acceptance.
+### Local token import
+
+With the token field empty, the integration checks existing owner-installed configuration files under the **same HA configuration directory**:
+
+| Integration cache | Files read | Matching |
+| --- | --- | --- |
+| `xiaomi_miot` | `.storage/xiaomi_miot/devices-*-*.json` | AD1204 model and selected MAC address |
+| `xiaomi_home` | `.storage/xiaomi_home/miot_devices/*.dict` | AD1204 model; candidate tokens are authenticated against the selected charger |
+
+Only valid 24-hex-character tokens are candidates. Import does not log in to Xiaomi, create those caches, or guarantee that every third-party cache format contains a usable token. If none validates, enter your own token manually. Do not edit or publish HA `.storage` files to troubleshoot this integration.
+
+## Understanding readings and controls
+
+- Live entities require recent observations. Missing, stale or disconnected telemetry becomes **unavailable**, not a fabricated zero. A partial port update does not create a mixed-age total.
+- Energy is estimated from observed power, **not a calibrated billing meter**. Accumulated values survive normal HA restoration and remain readable offline; restart, disconnect and long sampling gaps are not filled with assumed consumption.
+- Switches and the scene selector report observed state rather than optimistic success. Commands depend on fresh properties; pending requests expire and do not replay into a later BLE session. A successful transport write or matching protocol readback is not an electrical measurement.
+- Unknown protocol properties remain raw. There are no advertised PD/PPS protocol selectors, cable identification, attached-device detection, or screen/language controls in this UI.
+
+## Updates and rollback
+
+Back up first and read the [changelog](CHANGELOG.md). In HACS, choose the desired version and download it; for manual installs, replace the component directory with the selected version. Restart HA after either method. Keep your existing integration entry—do not delete/re-add it just to update. To roll back, install the previous release the same way and restore your backup if necessary. `main` may contain documentation changes not yet present in a tagged download.
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| Integration not listed | Verify the folder path and `manifest.json`, restart HA, and check logs for `custom_components.cuktech_10u`. |
+| Charger not discovered | Check power, range and HA Bluetooth status. Ensure the adapter/proxy supports connections. Enter the correct Bluetooth MAC manually if needed. |
+| Cannot connect / no connection slots | Check Bluetooth connection capacity and range. Temporarily close other apps actively connecting to the charger, then retry. |
+| Invalid token / authentication failed | Use the 24-hex-character token for this charger, not an account password, HA access token or arbitrary 32-character token. |
+| Local import failed | Confirm a supported cache exists on this HA instance and contains an AD1204 token; otherwise provide the device token manually. |
+| Unavailable readings or controls | Check BLE connectivity and wait for fresh telemetry. Do not interpret unavailable as zero power or repeatedly send commands while disconnected. |
+| Scene/switch does not immediately change | Wait for observed property updates. Expired or failed commands do not override actual state. |
+| Energy stays flat while offline | Expected: the integration does not estimate consumption during missing samples. |
+
+Still stuck? Open a [bug report](https://github.com/thanhduy1706/cuktech-10u-hass/issues/new/choose) with HA/integration versions, firmware if known, connection type, steps and **redacted** logs. Never include tokens, full addresses, configuration exports or databases.
+
+## FAQ
+
+**Does it need Xiaomi credentials?** No. There is no direct Xiaomi login. You need a device token; optional import reads an existing local cache.
+
+**Does it control every CUKTECH product?** No. The supported target is AD1204. Similar branding does not imply protocol compatibility.
+
+**Can I add energy to a dashboard?** The integration exposes cumulative energy sensors in kWh with HA energy metadata. Use those sensors in your dashboards; treat values as estimates and avoid counting both the total and all its ports as independent consumption.
+
+**Is the UI English?** English entity labels and all four native scene options are included. A Simplified Chinese translation is also provided; HA chooses translated labels according to its language settings.
+
+**Where are screenshots?** Real, redacted UI screenshots have not yet been added. This README lists the actual source-defined entities rather than using mock screenshots.
+
+## Development and validation
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the isolated test/package commands and [SECURITY.md](SECURITY.md) for private reporting guidance. The full **68-test** suite runs against digest-pinned HA **2026.11.3**, including two real HA processes with temporary recorder/restore storage. BLE transport and telemetry in those tests are synthetic; the maintainer's hardware report is separate evidence. See [PUBLICATION.md](PUBLICATION.md) for the original release provenance.
+
+## Attribution and notice
+
+Unofficial; not affiliated with or endorsed by Xiaomi or CUKTECH. Product names describe compatibility only. Provided as-is; do not use this integration as a safety mechanism or bypass hardware protections.
+
+Based on [archiveduser/cuktech-10u-hass](https://github.com/archiveduser/cuktech-10u-hass), by archiveduser and contributors. Upstream licensing remains unspecified; no replacement license is asserted. Attribution and the factual licensing notice are preserved in [UPSTREAM-NOTICE.md](UPSTREAM-NOTICE.md).

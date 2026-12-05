@@ -1,0 +1,14 @@
+name: Feature request
+description: Suggest a focused improvement.
+body:
+  - type: textarea
+    id: request
+    attributes:
+      label: Problem and proposed improvement
+      description: "Describe the use case, target model and any public protocol evidence. Do not include tokens or private captures."
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
