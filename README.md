@@ -7,6 +7,20 @@ Local Bluetooth monitoring and controls for the **CUKTECH 10 Ultra (AD1204 / `nj
 
 **The maintainer reports the mod working on their own hardware.** The public release is currently `v0.1.1-experimental`; automated regression coverage is independently reproducible on **Home Assistant 2026.11.3**. Other firmware and HA versions may behave differently. This repository is a custom integration, not part of Home Assistant Core or the HACS default catalog.
 
+## Screenshots
+
+Actual browser captures of the maintainer's **optional CUKTECH Studio companion dashboard**, taken on December 5, 2026. This dashboard is separate from the core integration: its frontend and installation are **not included in this repository or the integration ZIP**. Installing the integration provides native HA entities and controls, not this layout.
+
+**Desktop · dark theme, charging-mode menu open**
+
+![CUKTECH Studio desktop dashboard with per-port readings, power history and English charging modes](docs/images/dashboard-desktop.png)
+
+**Mobile · single-viewport layout, charging-mode menu open**
+
+<img src="docs/images/dashboard-mobile.png" alt="CUKTECH Studio mobile dashboard with the English charging-mode menu open" width="390">
+
+The captures show the observed idle state (0 W), not simulated charging data or proof of electrical output. Navigation/account details were cropped out; telemetry was not edited.
+
 ## Features
 
 | Area | Exposed in Home Assistant |
@@ -111,7 +125,7 @@ Still stuck? Open a [bug report](https://github.com/thanhduy1706/cuktech-10u-has
 
 **Is the UI English?** English entity labels and all four native scene options are included. A Simplified Chinese translation is also provided; HA chooses translated labels according to its language settings.
 
-**Where are screenshots?** Real, redacted UI screenshots have not yet been added. This README lists the actual source-defined entities rather than using mock screenshots.
+**Is the pictured dashboard included?** No. The [screenshots](#screenshots) show the maintainer's separate optional companion dashboard. This repository distributes the integration and its native Home Assistant entities; the pictured frontend is not packaged here.
 
 ## Development and validation
 
