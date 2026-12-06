@@ -18,13 +18,13 @@ for(const id of PORTS){
  states[`binary_sensor.${PREFIX}${id}_supplying_power`]=state('off',{active:false,connected:false,last_update:stamp});
 }
 const labels={c1:'',c2:'',c3:'',usb_a:''};
-const groups=['total',...PORTS].map((id,j)=>Array.from({length:49},(_,i)=>({entity_id:`sensor.${PREFIX}${id}_power`,last_changed:new Date(now-3600000+i*60000).toISOString(),state:String((()=>{const ports=[50+12*Math.sin(i/7),18+7*Math.cos(i/5),9+3*Math.sin(i/8),4+2*Math.cos(i/6)];return Number((j===0?ports.reduce((a,b)=>a+b,0):ports[j-1]).toFixed(2));})())})));
+const groups=['total',...PORTS].map((id,j)=>Array.from({length:49},(_,i)=>({entity_id:`sensor.${PREFIX}${id}_power`,last_changed:new Date(now-3600000+i*60000).toISOString(),state:i===20||i===21?'unavailable':String((()=>{const ports=[50+12*Math.sin(i/7),18+7*Math.cos(i/5),9+3*Math.sin(i/8),4+2*Math.cos(i/6)];return Number((j===0?ports.reduce((a,b)=>a+b,0):ports[j-1]).toFixed(2));})())})));
 window.fixtureHass={states,connection:{connected:true},callWS:async msg=>{
  if(msg.type==='frontend/get_user_data')return {value:{...labels}};
  if(msg.type==='frontend/set_user_data'){Object.assign(labels,msg.value);return null;}
  if(msg.type==='config/entity_registry/list')return [{entity_id:`sensor.${PREFIX}total_power`,device_id:'fixture'}];
  if(msg.type==='config/device_registry/list')return [{id:'fixture',model:'CUKTECH 10 Ultra'}];
  throw Error('Unexpected fixture request');
-},callApi:async()=>groups,callService:async()=>{throw Error('Fixture does not write to a charger');}};
+},callApi:async(method,path)=>{const url=new URL(path,'http://fixture.invalid/'),start=Date.parse(decodeURIComponent(url.pathname.split('/').at(-1))),end=Date.parse(url.searchParams.get('end_time'));(window.fixtureRequests??=[]).push({method,path,start,end});return groups.map(group=>group.filter(p=>Date.parse(p.last_changed)>=start&&Date.parse(p.last_changed)<=end));},callService:async()=>{throw Error('Fixture does not write to a charger');}};
 const card=document.querySelector('cuktech-studio');card.setConfig({type:'custom:cuktech-studio'});card.hass=window.fixtureHass;
 </script></body></html>

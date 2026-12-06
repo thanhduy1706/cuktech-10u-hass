@@ -33,8 +33,8 @@ test('custom prefix routes actual card controls, history filter and device looku
  assert.deepEqual(writes.map(x=>x[2].entity_id),[`select.${prefix}charging_scene`,`switch.${prefix}c1_output`,`switch.${prefix}usb_a_low_current`]);
  await card._refreshHistory(true);
  const filter=new URLSearchParams(requests[0][1].split('?')[1]).get('filter_entity_id');
- assert.equal(filter,`sensor.${prefix}total_power,sensor.${prefix}c1_power,sensor.${prefix}c2_power,sensor.${prefix}c3_power,sensor.${prefix}usb_a_power`);
- assert.ok(card._buffer.points.some(p=>p.history&&p.v[0]===21));
+ assert.equal(filter,`sensor.${prefix}total_power,sensor.${prefix}c1_power,sensor.${prefix}c2_power,sensor.${prefix}c3_power,sensor.${prefix}a_power`);
+ assert.ok(card._displayPoints().some(p=>p.history&&p.v[0]===21));
  card.disconnectedCallback();await w.happyDOM.abort();
 });
 test('prefix validation rejects invalid values and changing device on an existing card',()=>{

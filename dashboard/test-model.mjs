@@ -67,7 +67,7 @@ test('scene requests require both a known scene and native HA option', () => {
   assert.equal(sceneRequest('Ultra-fast Single Port',['Ultra-fast Single Port']).data.option,'Ultra-fast Single Port');
 });
 
-test('minimal HA history is merged across five series with sample-and-hold', () => {
+test('minimal HA history retains only original per-series observations', () => {
   const rows = [
     [{entity_id:`sensor.${PREFIX}total_power`,state:'10',last_changed:'2026-12-03T11:00:00Z'}, {state:'20',last_changed:'2026-12-03T11:30:00Z'}],
     [{entity_id:`sensor.${PREFIX}c1_power`,state:'8',last_changed:'2026-12-03T11:05:00Z'}, {state:'unavailable',last_changed:'2026-12-03T11:45:00Z'}]
@@ -75,7 +75,7 @@ test('minimal HA history is merged across five series with sample-and-hold', () 
   const points=historyPoints(rows);
   assert.equal(points.length,4);
   assert.deepEqual(points[0].v,[10,null,null,null,null]);
-  assert.deepEqual(points[2].v,[20,8,null,null,null]);
+  assert.deepEqual(points[2].v,[20,null,null,null,null]);
   assert.equal(points[3].v[1],null);
 });
 test('merge deduplicates timestamps, preserves gap markers, sorts and bounds', () => {
@@ -120,11 +120,11 @@ test('Lovelace component: authenticated HA, safe labels, focus, history, scenes 
   const t=Date.now();
   const stamp=new Date(t-1000).toISOString();
   const states={
-    [`sensor.${PREFIX}total_power`]:entity(30,{last_update:stamp}),
+    [`sensor.${PREFIX}total_power`]:entity(30,{last_update:stamp,last_sample:stamp,sample_fresh:true,connected:true}),
     [`select.${PREFIX}charging_scene`]:entity('AI Smart',{last_update:stamp,options:['AI Smart','Balanced Output','<script>evil</script>']}),
     ...Object.fromEntries(['c1','c2','c3','usb_a'].flatMap(id=>[
-      [`sensor.${PREFIX}${id}_power`,entity(id==='c1'?30:0)],
-      [`binary_sensor.${PREFIX}${id}_supplying_power`,entity(id==='c1'?'on':'off',{last_update:stamp,active:id==='c1',connected:id==='c1'})]
+      [`sensor.${PREFIX}${id}_power`,entity(id==='c1'?30:0,{last_sample:stamp,sample_fresh:true,connected:true})],
+      [`binary_sensor.${PREFIX}${id}_supplying_power`,entity(id==='c1'?'on':'off',{last_update:stamp,active:id==='c1',connected:true,last_sample:stamp,sample_fresh:true})]
     ]))
   };
   const hass={states,connection:{get connected(){return connected;}},
@@ -176,11 +176,11 @@ test('Lovelace component: authenticated HA, safe labels, focus, history, scenes 
     queued.push(path);
     return queued.length===1?new Promise(resolve=>{release=resolve;}):[];
   }};
-  card._refreshHistory(true);card._range=6;card._refreshHistory(true);
+  card._refreshHistory(true);card._range=6;card._navigation.fit(6);card._refreshHistory(true);
   connected=false;card._tick();connected=true;card._tick();
   release([]);await settle();await settle();
-  assert.equal(queued.length,2,'one pending refresh follows the in-flight request');
-  const url=new URL(queued[1],'https://test.invalid/');
+  assert.equal(queued.length,3,'latest-range and reconnect requests proceed independently; stale responses are ignored');
+  const url=new URL(queued.at(-1),'https://test.invalid/');
   const start=Date.parse(decodeURIComponent(url.pathname.split('/').at(-1)));
   assert.ok(Math.abs(Date.parse(url.searchParams.get('end_time'))-start-6*3600000)<10);
   states[`select.${PREFIX}charging_scene`]=entity('unknown',{options:'unavailable'});

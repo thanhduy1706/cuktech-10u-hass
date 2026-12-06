@@ -26,7 +26,7 @@ test('2W hysteresis on all three thresholds, jumps and immediate reset/reconnect
  const reset=motion(100,4,{fresh:false});assert.equal(motion(15,reset.tier).tier,2);
  assert.equal(motion(0,4).tier,0);
 });
-const entity=(state,t=new Date().toISOString())=>({state:String(state),attributes:{last_update:t}});
+const entity=(state,t=new Date().toISOString())=>({state:String(state),attributes:{last_update:t,last_sample:t,sample_fresh:true,connected:true}});
 function fixture(){const card=document.createElement('cuktech-studio');card.setConfig({});card._bootstrap=()=>{};card._refreshHistory=()=>{};
  const states={[`sensor.${PREFIX}total_power`]:entity(120)};
  for(const [i,id] of PORTS.entries()){states[`sensor.${PREFIX}${id}_power`]=entity([10,30,65,100][i]);states[`binary_sensor.${PREFIX}${id}_supplying_power`]=entity('on');}
