@@ -1,0 +1,20 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {Window} from 'happy-dom';
+const window=new Window({settings:{disableCSSFileLoading:true,disableJavaScriptFileLoading:true}});
+for(const k of ['window','document','HTMLElement','customElements','ResizeObserver'])globalThis[k]=window[k];
+await import('./cuktech-studio.js');
+test('viewport dashboard removes marketing and editing UI while preserving telemetry',()=>{
+ const card=document.createElement('cuktech-studio');card.setConfig({});
+ const root=card.shadowRoot;
+ assert.ok(root.querySelector('[data-name-editor]').hidden,'optional editor stays in Settings only');assert.ok(!root.querySelector('.wrap input'));
+  assert.equal(root.querySelector('.wordmark').textContent,'CUKTECH');
+ assert.equal(root.querySelector('img'),null,'unlicensed image is not distributed');
+ assert.equal(root.querySelector('[data-edit-labels]'),null);
+ assert.equal(root.querySelectorAll('[data-port]').length,4);
+ for(const port of root.querySelectorAll('[data-port]'))for(const field of ['power','voltage','current','port-energy','output'])assert.ok(port.querySelector(`[data-${field}]`));
+ assert.ok(root.querySelector('.chart-svg'));
+ assert.match(root.querySelector('style').textContent,/--available-height/);
+ assert.doesNotMatch(root.textContent,/A little more connected|POWER, IN PERSPECTIVE|Your ports, without guesswork|Give this port a name|Save labels/);
+ card.remove();window.happyDOM.abort();
+});

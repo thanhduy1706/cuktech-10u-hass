@@ -1,0 +1,25 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import {Window} from 'happy-dom';
+const window=new Window({settings:{disableCSSFileLoading:true,disableJavaScriptFileLoading:true}});
+for(const k of ['window','document','HTMLElement','customElements','ResizeObserver'])globalThis[k]=window[k];
+await import('./cuktech-studio.js');
+test('logo themes through mask without matte and motion is event-driven',()=>{
+ const card=document.createElement('cuktech-studio');card.setConfig({});
+ const css=card.shadowRoot.querySelector('style').textContent;
+ assert.equal(card.shadowRoot.querySelector('.wordmark').textContent,'CUKTECH');assert.equal(card.shadowRoot.querySelector('img'),null);
+ assert.equal(typeof card._motion,'function');assert.equal(typeof card._enter,'function');assert.equal(typeof card._stopMotion,'function');
+ const calls=[];const nodes=card.shadowRoot.querySelectorAll('.panel');for(const node of nodes)node.animate=(...args)=>{calls.push(args);return {cancel(){}};};
+ Object.defineProperty(document,'hidden',{value:false,configurable:true});
+ window.matchMedia=()=>({matches:false});
+ card._enter();const n=calls.length;assert.ok(n>=6);card._enter();assert.equal(calls.length,n,'entrance only once per mount');
+ const value=card.shadowRoot.querySelector('[data-total]');value.animate=(...args)=>{calls.push(args);return {cancel(){}};};
+ card._text('[data-total]','10');assert.equal(calls.length,n,'first reading is not a change');
+ card._text('[data-total]','11');assert.equal(value.textContent,'11');assert.equal(calls.length,n+1);
+ card._text('[data-total]','11');assert.equal(calls.length,n+1,'unchanged tick cannot restart animation');
+ window.matchMedia=()=>({matches:true});card._text('[data-total]','12');assert.equal(calls.length,n+1,'reduced motion');
+ window.matchMedia=()=>({matches:false});Object.defineProperty(document,'hidden',{value:true,configurable:true});card._text('[data-total]','13');assert.equal(calls.length,n+1,'hidden document');
+ assert.match(css,/prefers-reduced-motion:reduce/);assert.match(css,/data-active=true/);assert.match(css,/animation-play-state:paused/);
+ window.happyDOM.close();
+});

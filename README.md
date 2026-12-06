@@ -79,7 +79,7 @@ Live readings become unavailable when telemetry is stale or disconnected. Energy
 
 Controls report observed state rather than assuming a command succeeded. Wait for fresh telemetry after changing an output or scene. Matching readback is not independent proof of electrical output. **Screen timeout → Always on** changes the timeout setting, not the separate idle-screen behavior. Protocol selectors, cable identification and language controls are not exposed. See [device settings](docs/device-settings.md) for protocol evidence and the limits of USB-A low-current mode; a four-hour keep-on guarantee is not established.
 
-The optional CUKTECH Studio companion dashboard is not included in this repository or the integration ZIP. The native Home Assistant entities work without it.
+The optional [CUKTECH Studio companion dashboard](dashboard/README.md) is available as source in `dashboard/`. It requires separate manual installation and is not installed by HACS or included in the integration ZIP. The native Home Assistant entities work without it.
 
 For HomeKit, the separate [Homebridge adapter](https://github.com/thanhduy1706/homebridge-cuktech-10-ultra) uses this integration's entities over the Home Assistant REST API.
 

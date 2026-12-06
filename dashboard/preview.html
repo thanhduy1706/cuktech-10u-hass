@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CUKTECH Studio · Local test fixture</title><style>body{margin:0;background:#eef1f6;font-family:system-ui,sans-serif}.fixture{font-size:10px;padding:6px 16px;background:#f6d88e;color:#403317;text-align:center}cuktech-studio{max-width:1600px;margin:auto;display:block}</style></head><body><div class="fixture">LOCAL TEST FIXTURE · Synthetic recorded history · No Home Assistant connection or charger writes</div><cuktech-studio></cuktech-studio><script type="module">
+import './cuktech-studio.js';
+import {PREFIX,PORTS} from './cuktech-model.mjs';
+const now=Date.now(), stamp=new Date(now-600000).toISOString();
+const state=(value,attributes={})=>({state:String(value),attributes});
+const states={
+ [`sensor.${PREFIX}total_power`]:state(0,{last_update:stamp}),
+ [`sensor.${PREFIX}total_energy`]:state(12.7,{unit_of_measurement:'Wh'}),
+ [`select.${PREFIX}charging_scene`]:state('AI Smart',{options:['AI Smart','Digital Ecosystem','Ultra-fast Single Charging','Balanced Output']}),
+ [`switch.${PREFIX}usb_a_low_current`]:state('off')
+};
+for(const id of PORTS){
+ states[`sensor.${PREFIX}${id}_power`]=state(0);
+ states[`sensor.${PREFIX}${id}_voltage`]=state(id==='c2'?5.1:0);
+ states[`sensor.${PREFIX}${id}_current`]=state(0);
+ states[`sensor.${PREFIX}${id}_energy`]=state(0,{unit_of_measurement:'Wh'});
+ states[`switch.${PREFIX}${id}_output`]=state('on');
+ states[`binary_sensor.${PREFIX}${id}_supplying_power`]=state('off',{active:false,connected:false,last_update:stamp});
+}
+const labels={c1:'',c2:'',c3:'',usb_a:''};
+const groups=['total',...PORTS].map((id,j)=>Array.from({length:49},(_,i)=>({entity_id:`sensor.${PREFIX}${id}_power`,last_changed:new Date(now-3600000+i*60000).toISOString(),state:String((()=>{const ports=[50+12*Math.sin(i/7),18+7*Math.cos(i/5),9+3*Math.sin(i/8),4+2*Math.cos(i/6)];return Number((j===0?ports.reduce((a,b)=>a+b,0):ports[j-1]).toFixed(2));})())})));
+window.fixtureHass={states,connection:{connected:true},callWS:async msg=>{
+ if(msg.type==='frontend/get_user_data')return {value:{...labels}};
+ if(msg.type==='frontend/set_user_data'){Object.assign(labels,msg.value);return null;}
+ if(msg.type==='config/entity_registry/list')return [{entity_id:`sensor.${PREFIX}total_power`,device_id:'fixture'}];
+ if(msg.type==='config/device_registry/list')return [{id:'fixture',model:'CUKTECH 10 Ultra'}];
+ throw Error('Unexpected fixture request');
+},callApi:async()=>groups,callService:async()=>{throw Error('Fixture does not write to a charger');}};
+const card=document.querySelector('cuktech-studio');card.setConfig({type:'custom:cuktech-studio'});card.hass=window.fixtureHass;
+</script></body></html>

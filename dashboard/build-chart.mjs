@@ -1,0 +1,12 @@
+import {build} from 'esbuild';
+import {readFile,writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+const result=await build({entryPoints:['power-chart.jsx'],bundle:true,format:'esm',platform:'browser',target:['es2022'],minify:true,legalComments:'eof',define:{'process.env.NODE_ENV':'"production"'},outfile:'power-chart.bundle.mjs',metafile:true});
+const bytes=await readFile('power-chart.bundle.mjs');
+const hash=createHash('sha256').update(bytes).digest('hex');
+await writeFile('power-chart-build.json',JSON.stringify({versions:{react:'19.3.1','react-dom':'19.3.1','react-is':'19.3.1',recharts:'3.11.3',esbuild:'0.28.2'},renderer_sha256:hash,renderer_bytes:bytes.length,...result.metafile},null,2)+'\n');
+const card=await readFile('cuktech-studio.js','utf8');
+const updated=card.replace(/from '\.\/power-chart\.bundle\.mjs(?:\?v=[a-f0-9]+)?'/,`from './power-chart.bundle.mjs?v=${hash.slice(0,12)}'`);
+if(updated===card&&!card.includes(`power-chart.bundle.mjs?v=${hash.slice(0,12)}`))throw Error('Missing renderer import');
+await writeFile('cuktech-studio.js',updated);
+console.log('Local Recharts bundle SHA-256:',hash);
