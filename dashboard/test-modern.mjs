@@ -5,10 +5,13 @@ import {Window} from 'happy-dom';
 const window=new Window({settings:{disableCSSFileLoading:true,disableJavaScriptFileLoading:true}});
 for(const k of ['window','document','HTMLElement','customElements','ResizeObserver'])globalThis[k]=window[k];
 await import('./cuktech-studio.js');
-test('logo themes through mask without matte and motion is event-driven',()=>{
+test('optional local logo falls back to text and motion is event-driven',()=>{
  const card=document.createElement('cuktech-studio');card.setConfig({});
  const css=card.shadowRoot.querySelector('style').textContent;
- assert.equal(card.shadowRoot.querySelector('.wordmark').textContent,'CUKTECH');assert.equal(card.shadowRoot.querySelector('img'),null);
+ assert.equal(card.shadowRoot.querySelector('.brand img'),null);
+ card.setConfig({local_logo:true});assert.equal(card.shadowRoot.querySelector('.brand img').alt,'CUKTECH');
+ card.shadowRoot.querySelector('.brand img').dispatchEvent(new window.Event('error'));
+ assert.equal(card.shadowRoot.querySelector('.wordmark').textContent,'CUKTECH');
  assert.equal(typeof card._motion,'function');assert.equal(typeof card._enter,'function');assert.equal(typeof card._stopMotion,'function');
  const calls=[];const nodes=card.shadowRoot.querySelectorAll('.panel');for(const node of nodes)node.animate=(...args)=>{calls.push(args);return {cancel(){}};};
  Object.defineProperty(document,'hidden',{value:false,configurable:true});

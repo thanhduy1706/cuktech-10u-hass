@@ -28,7 +28,7 @@ test('custom prefix routes actual card controls, history filter and device looku
  card._hass={states,connection:{connected:true},callService:async(...args)=>writes.push(args),callApi:async(method,path)=>{requests.push([method,path]);return [[{entity_id:`sensor.${prefix}total_power`,state:'21',last_changed:stamp}]];},callWS:async msg=>{ws.push(msg);return msg.type==='config/entity_registry/list'?[{entity_id:`sensor.${prefix}total_power`,device_id:'synthetic'}]:msg.type==='config/device_registry/list'?[{id:'synthetic',model:'Test model',sw_version:'1'}]:{value:{}};}};
  card._connectionState=true;card._lastHistory=Date.now();card._tick();
  assert.equal(card._snapshot.total,21);
- await card._bootstrap();assert.equal(card.shadowRoot.querySelector('[data-device-model]').textContent,'Test model');
+ await card._bootstrap();assert.equal(card._deviceModel,'Test model');
  card.shadowRoot.querySelector('[data-scene]').value='Balanced Output';await card._changeScene();await card._toggleOutput('c1');await card._toggleLowCurrent();
  assert.deepEqual(writes.map(x=>x[2].entity_id),[`select.${prefix}charging_scene`,`switch.${prefix}c1_output`,`switch.${prefix}usb_a_low_current`]);
  await card._refreshHistory(true);

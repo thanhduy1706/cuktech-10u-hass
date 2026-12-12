@@ -26,5 +26,21 @@ window.fixtureHass={states,connection:{connected:true},callWS:async msg=>{
  if(msg.type==='config/device_registry/list')return [{id:'fixture',model:'CUKTECH 10 Ultra'}];
  throw Error('Unexpected fixture request');
 },callApi:async(method,path)=>{const url=new URL(path,'http://fixture.invalid/'),start=Date.parse(decodeURIComponent(url.pathname.split('/').at(-1))),end=Date.parse(url.searchParams.get('end_time'));(window.fixtureRequests??=[]).push({method,path,start,end});return groups.map(group=>group.filter(p=>Date.parse(p.last_changed)>=start&&Date.parse(p.last_changed)<=end));},callService:async()=>{throw Error('Fixture does not write to a charger');}};
+const scenario=new URLSearchParams(location.search).get('scenario');
+if(scenario==='live'){
+ const fresh={sample_fresh:true,last_sample:now,last_update:new Date(now).toISOString()};
+ states[`sensor.${PREFIX}total_power`]=state(108.5,fresh);
+ states[`sensor.${PREFIX}device_timestamp`]=state(now,{...fresh});
+ for(const [i,id] of PORTS.entries()){
+  const port=id==='usb_a'?'a':id;
+  const watts=[65,30,10,3.5][i];
+  states[`sensor.${PREFIX}${port}_power`]=state(watts,fresh);
+  states[`sensor.${PREFIX}${port}_voltage`]=state([20,15,5,5][i],fresh);
+  states[`sensor.${PREFIX}${port}_current`]=state(watts/[20,15,5,5][i],fresh);
+  states[`binary_sensor.${PREFIX}${port}_supplying_power`]=state('on',{...fresh,active:true,connected:true});
+  states[`switch.${PREFIX}${port}_enabled`]=state('on',fresh);
+ }
+ document.querySelector('.fixture').textContent='SYNTHETIC LIVE + HISTORY · Local fixture · No charger writes';
+}
 const card=document.querySelector('cuktech-studio');card.setConfig({type:'custom:cuktech-studio'});card.hass=window.fixtureHass;
 </script></body></html>

@@ -149,7 +149,7 @@ test('Lovelace component: authenticated HA, safe labels, focus, history, scenes 
   assert.ok(root.querySelector('[data-recharts-mount]'),'isolated Recharts mount; actual paths verified in browser');
   for(const dot of root.querySelectorAll('[data-chart-dots] circle'))if(dot.style.display!=='none')assert.ok(Number(dot.getAttribute('cy'))<=190,'zero-watt samples must stay inside the SVG viewport');
   assert.equal(root.querySelector('[data-alias="c1"]').textContent,'Alias · <img onerror=evil>');
-  assert.equal(root.querySelectorAll('img').length,0,'aliases never become markup');
+  assert.equal(root.querySelectorAll('[data-alias] img').length,0,'aliases never become markup');
   assert.equal(Boolean(root.querySelector('.wrap input,[data-save-labels]')),false);
   assert.ok(!calls.some(msg=>msg.type==='frontend/set_user_data'));
   const select=root.querySelector('[data-scene]');

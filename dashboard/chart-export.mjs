@@ -1,4 +1,5 @@
 // Rasterize the current local Recharts SVG. No network, resampling or telemetry writes.
+import {localStamp} from './chart-time.mjs';
 const NS='http://www.w3.org/2000/svg';
 const styleProperties=['fill','fill-opacity','stroke','stroke-width','stroke-opacity','stroke-dasharray','opacity','font-family','font-size','font-weight','text-anchor','dominant-baseline'];
 export function chartImageSVG({svg,start,end,max=100,visible,colors,labels,theme,points}){
@@ -9,12 +10,12 @@ export function chartImageSVG({svg,start,end,max=100,visible,colors,labels,theme
  const dark=theme==='dark',ink=dark?'#e5eef6':'#132a41',muted=dark?'#a3b6c7':'#52667a';
  add('rect',{width:1800,height:1050,fill:dark?'#101c29':'#f6f8fb'});
  add('text',{x:70,y:76,fill:ink,'font-family':'sans-serif','font-size':32,'font-weight':700},'Power History');
- add('text',{x:70,y:118,fill:muted,'font-family':'sans-serif','font-size':20},`${new Date(start).toISOString()} — ${new Date(end).toISOString()} · Watts`);
+ add('text',{x:70,y:118,fill:muted,'font-family':'sans-serif','font-size':20},`${localStamp(start)} — ${localStamp(end)} · Watts`);
  const clone=svg.cloneNode(true),originals=[svg,...svg.querySelectorAll('*')],copies=[clone,...clone.querySelectorAll('*')];
  originals.forEach((node,i)=>{const style=doc.defaultView.getComputedStyle(node);for(const p of styleProperties){const v=style.getPropertyValue(p);if(v)copies[i].style.setProperty(p,v);}copies[i].style.animation='none';copies[i].style.transition='none';});
  const box=svg.getBoundingClientRect();clone.setAttribute('viewBox',svg.getAttribute('viewBox')||`0 0 ${box.width} ${box.height}`);clone.setAttribute('x','150');clone.setAttribute('y','180');clone.setAttribute('width','1580');clone.setAttribute('height','690');clone.setAttribute('preserveAspectRatio','none');clone.querySelectorAll('path,line').forEach(n=>n.setAttribute('vector-effect','non-scaling-stroke'));root.append(clone);
- for(let i=0;i<=4;i++){const y=180+i*690/4;add('text',{x:125,y:y+7,fill:muted,'font-family':'sans-serif','font-size':20,'text-anchor':'end'},`${Number((max*(1-i/4)).toFixed(2))} W`);const t=start+(end-start)*i/4;add('text',{x:150+i*1580/4,y:918,fill:muted,'font-family':'sans-serif','font-size':20,'text-anchor':i===0?'start':i===4?'end':'middle'},new Date(t).toISOString().slice(11,23));}
- add('text',{x:1730,y:945,fill:muted,'font-family':'sans-serif','font-size':16,'text-anchor':'end'},'UTC · Original observations; breaks indicate missing readings');
+ for(let i=0;i<=4;i++){const y=180+i*690/4;add('text',{x:125,y:y+7,fill:muted,'font-family':'sans-serif','font-size':20,'text-anchor':'end'},`${Number((max*(1-i/4)).toFixed(2))} W`);const t=start+(end-start)*i/4;add('text',{x:150+i*1580/4,y:918,fill:muted,'font-family':'sans-serif','font-size':20,'text-anchor':i===0?'start':i===4?'end':'middle'},localStamp(t,{date:false,seconds:true}));}
+ add('text',{x:1730,y:945,fill:muted,'font-family':'sans-serif','font-size':16,'text-anchor':'end'},'Original observations; breaks indicate missing readings');
  let x=70;visible.forEach((on,i)=>{if(!on)return;add('line',{x1:x,y1:965,x2:x+32,y2:965,stroke:colors[i],'stroke-width':4});add('text',{x:x+44,y:972,fill:ink,'font-family':'sans-serif','font-size':22},labels[i]);x+=i===0?240:205;});
  // Exact source timestamps/nulls retained as metadata, not invented display samples.
  add('metadata',{},JSON.stringify({start,end,theme,visible,points:points.filter(p=>p.t>=start&&p.t<=end).map(p=>({t:p.t,v:visible.flatMap((on,i)=>on?[{series:i,value:p.v[i],timestamp:p.sampleTimes?.[i]??null}]:[]),gap:!!p.gap}))}));

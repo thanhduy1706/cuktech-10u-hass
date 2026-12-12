@@ -29,4 +29,32 @@ test('four output toggles map exactly, enabled is not supplying, no optimism, lo
  hass.connection.connected=false;card.hass=hass;assert.ok(PORTS.every(id=>q(`[data-output-toggle="${id}"]`).disabled));card.remove();});
 test('native scenes without last_update use fresh real telemetry; unavailable and stale controls stay disabled',async()=>{const {card,hass,states,calls,q}=fixture();delete states[`select.${PREFIX}charging_scene`].attributes.last_update;card.hass=hass;assert.equal(q('[data-scene]').disabled,false);q('[data-scene]').value='Balanced Output';await card._changeScene();assert.equal(calls.length,1);for(const p of card._pending.values())p.deadline=0;card._tick();assert.match(q('[data-control-error]').textContent,/not confirmed/i);assert.equal(q('[data-scene]').disabled,false);states[`switch.${PREFIX}c1_output`]=e('unavailable');card.hass=hass;assert.equal(q('[data-output-toggle="c1"]').disabled,true);assert.equal(q('[data-output-toggle="c1"]').textContent,'—');await card._toggleOutput('c1');assert.equal(calls.length,1);states[`sensor.${PREFIX}total_power`].attributes.last_update=new Date(Date.now()-180000).toISOString();card._tick();assert.equal(q('[data-scene]').disabled,true);card.remove();});
 test('unknown names hidden, explicit saved aliases have user provenance and never claim detection',()=>{const {card,q}=fixture();assert.ok(!q('[data-connected]'),'unknown attached caption absent');assert.equal(q('[data-alias="c1"]').hidden,true);card._labels={c1:'Unknown',c2:'My laptop',c3:'',usb_a:''};card._renderAliases();assert.equal(q('[data-alias="c1"]').hidden,true);assert.equal(q('[data-alias="c2"]').textContent,'Alias · My laptop');assert.equal(q('[data-alias="c2"]').dataset.provenance,'user-label');assert.doesNotMatch(card.shadowRoot.textContent,/Attached Unknown/);card.remove();});
+test('footer metadata is absent while Settings retains async registry diagnostics and low-current state',async()=>{
+ const {card,hass,q}=fixture();
+ assert.ok(!q('.foot .info'),'footer metadata strip removed');
+ assert.ok(q('[data-settings]'));assert.ok(q('[data-desktop-diagnostics]'));
+ card._labelsLoaded=true;card._deviceLoaded=false;
+ hass.callWS=async({type})=>type==='config/entity_registry/list'?[{entity_id:`sensor.${PREFIX}total_power`,device_id:'fixture-device'}]:[{id:'fixture-device',model:'CUKTECH 10 Ultra',sw_version:'fixture-1.2'}];
+ card._openSettings();
+ await Object.getPrototypeOf(card)._bootstrap.call(card);
+ const text=q('[data-diagnostics]').textContent;
+ assert.match(text,/CUKTECH 10 Ultra/);assert.match(text,/fixture-1.2/);assert.match(text,/Last device update/);
+ assert.match(q('[data-desktop-device]').textContent,/fixture-1.2/);
+ assert.equal(q('[data-low-toggle]').getAttribute('aria-checked'),'false');card._tick();card.remove();
+});
+test('header uses module-relative authentic logo, not typed branding',()=>{
+ const {card,q}=fixture();card.setConfig({local_logo:true});const logo=q('.brand img');assert.ok(logo,'authentic logo image');
+ assert.equal(logo.getAttribute('alt'),'CUKTECH');assert.match(logo.src,/\/cuktech-logo\.png$/);
+ assert.ok(!q('.wordmark'));card.remove();
+});
+test('history window and inspection use fixed Vietnam local time without timezone suffix',()=>{
+ const {card,q}=fixture(),start=Date.parse('2026-12-11T23:30:00Z'),end=start+3600000;
+ card._syncNavigation(start,end);
+ assert.equal(q('[data-view-range]').textContent,'Live · 12/12/2026 06:30 – 07:30');
+ const p={t:start,v:[10,null,null,null,null],sampleTimes:[start,null,null,null,null]};card._chartWindow={start,end,max:20};card._sampleMap=new Map([[start,p]]);card._inspectionTime=start;card._inspectChart();
+ assert.match(q('[data-chart-tooltip]').textContent,/12\/12\/2026 06:30:00/);assert.doesNotMatch(q('[data-chart-tooltip]').textContent,/UTC|GMT|23:30/);assert.equal(p.t,start);card.remove();
+});
+test('secondary history tools are expandable and ring caption remains accessible without crowding',()=>{
+ const {card,q}=fixture();const tools=q('details.history-tools');assert.ok(tools,'secondary tools use native disclosure');assert.ok(tools.querySelector('summary'));for(const selector of ['[data-export-chart]','[data-chart-pan]','[data-nav=in]','[data-nav=out]','[data-nav=fit]','[data-nav=prev]','[data-nav=next]'])assert.ok(tools.querySelector(selector),selector);assert.ok(!tools.querySelector('[data-range]'));assert.ok(!tools.querySelector('[data-nav=live]'));assert.ok(q('[data-ring-caption]').classList.contains('sr-only'));card.remove();
+});
 test('Settings has real controls, focus trap, escape and focus return, no label form',()=>{const {card,q}=fixture();document.body.append(card);q('[data-settings]').focus();card._openSettings();const d=q('[data-settings-dialog]');assert.equal(d.open,true);const close=q('[data-settings-close]');assert.equal(card.shadowRoot.activeElement,close);const last=q('[data-reload-history]');last.focus();d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Tab',bubbles:true,cancelable:true}));assert.equal(card.shadowRoot.activeElement,close);close.focus();d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Tab',shiftKey:true,bubbles:true,cancelable:true}));assert.equal(card.shadowRoot.activeElement,last);d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));assert.equal(d.open,false);assert.equal(card.shadowRoot.activeElement,q('[data-settings]'));assert.ok(q('[data-name-editor]').hidden);assert.ok(q('[data-name-input]'));card.remove();});

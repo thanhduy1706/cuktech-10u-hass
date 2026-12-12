@@ -56,7 +56,7 @@ test('renderer separates unobserved series timestamps from explicit unavailable 
  assert.deepEqual(chart.series[4].map(p=>p.t),[now-3000]);
 });
 test('total power composition uses decorative arc, real watts, and no capacity percentage',()=>{
- const card=cardFixture();assert.ok(card._q('.power-orbit'));assert.equal(card._q('[data-total]').textContent,'15');assert.ok(!card._q('.power-orbit').hasAttribute('aria-valuenow'));card.remove();
+ const card=cardFixture();assert.ok(card._q('[data-power-ring]'));assert.equal(card._q('[data-total]').textContent,'15');assert.ok(!card._q('[data-power-ring]').hasAttribute('aria-valuenow'));card.remove();
 });
 
 import {ChartBuffer} from './cuktech-model.mjs';

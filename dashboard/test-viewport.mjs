@@ -8,8 +8,8 @@ test('viewport dashboard removes marketing and editing UI while preserving telem
  const card=document.createElement('cuktech-studio');card.setConfig({});
  const root=card.shadowRoot;
  assert.ok(root.querySelector('[data-name-editor]').hidden,'optional editor stays in Settings only');assert.ok(!root.querySelector('.wrap input'));
-  assert.equal(root.querySelector('.wordmark').textContent,'CUKTECH');
- assert.equal(root.querySelector('img'),null,'unlicensed image is not distributed');
+ assert.equal(root.querySelector('.brand img'),null);
+ assert.equal(root.querySelector('.brand .wordmark').textContent,'CUKTECH');
  assert.equal(root.querySelector('[data-edit-labels]'),null);
  assert.equal(root.querySelectorAll('[data-port]').length,4);
  for(const port of root.querySelectorAll('[data-port]'))for(const field of ['power','voltage','current','port-energy','output'])assert.ok(port.querySelector(`[data-${field}]`));
