@@ -16,11 +16,11 @@ function PowerChart({rows,series,start,end,max,colors,hidden}) {
   const id=useId().replaceAll(':','');
   return <ResponsiveContainer width="100%" height="100%" minWidth={1} minHeight={1} debounce={30}>
     <AreaChart data={rows} margin={{top:0,right:0,bottom:0,left:0}} accessibilityLayer={false}>
-      <defs>{colors.map((color,i)=><linearGradient key={i} id={`${id}-fill-${i}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={color} stopOpacity={i===0?0.065:0.035}/><stop offset="100%" stopColor={color} stopOpacity={0.008}/></linearGradient>)}</defs>
+      <defs>{colors.map((color,i)=><linearGradient key={i} id={`${id}-fill-${i}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={color} stopOpacity={i===0?0.18:0.025}/><stop offset="100%" stopColor={color} stopOpacity={0.008}/></linearGradient>)}</defs>
       <CartesianGrid vertical={false} stroke="var(--line)" strokeWidth={1} horizontalPoints={undefined}/>
       <XAxis type="number" dataKey="t" domain={[start,end]} hide allowDataOverflow/>
       <YAxis type="number" domain={[0,max]} ticks={[0,max/4,max/2,max*3/4,max]} hide allowDataOverflow/>
-      {colors.map((color,i)=><Area key={i} data={series[i]} type="monotoneX" dataKey={'s'+i} hide={hidden.has(i)} connectNulls={false} stroke={color} strokeWidth={i===0?3.5:2} strokeDasharray={i===0?'7 4':undefined} strokeOpacity={i===0?0.9:1} strokeLinecap="round" strokeLinejoin="round" fill={`url(#${id}-fill-${i})`} fillOpacity={1} isAnimationActive={false} activeDot={false} dot={false} />)}
+      {colors.map((color,i)=><Area key={i} data={series[i]} type="monotoneX" dataKey={'s'+i} hide={hidden.has(i)} connectNulls={false} stroke={color} strokeWidth={i===0?3:1.8} strokeDasharray={[undefined,'7 4','2 4','10 4 2 4','4 4'][i]} strokeOpacity={i===0?0.9:1} strokeLinecap="round" strokeLinejoin="round" fill={`url(#${id}-fill-${i})`} fillOpacity={1} isAnimationActive={false} activeDot={false} dot={false} />)}
     </AreaChart>
   </ResponsiveContainer>;
 }

@@ -15,7 +15,7 @@ export async function checkPowerHistory() {
   let paths=[...r.querySelectorAll('.recharts-area-curve')];
   check('null and outage gaps retained',(paths[0].getAttribute('d').match(/M/g)||[]).length===3&&(paths[1].getAttribute('d').match(/M/g)||[]).length===2);
   check('coincident port traces retain same geometry',paths[1].getAttribute('d')===paths[2].getAttribute('d'));
-  check('Total distinct dash and weight',paths[0].getAttribute('stroke-dasharray')==='7 4'&&paths[0].getAttribute('stroke-width')==='3.5');
+  check('Total solid cyan with distinct coincident port strokes',!paths[0].getAttribute('stroke-dasharray')&&paths[0].getAttribute('stroke-width')==='3'&&paths[0].getAttribute('stroke')==='#55dce6'&&paths[1].getAttribute('stroke-dasharray')==='7 4'&&paths[2].getAttribute('stroke-dasharray')==='2 4');
   const p=q('.chart-svg'),b=p.getBoundingClientRect(),row=sparse[2],x=b.left+(row.t-start)/3600000*b.width;
   const move=()=>p.dispatchEvent(new PointerEvent('pointermove',{clientX:x,clientY:b.top+15,pointerType:'touch'}));
   move();check('touch inspect exact original reading',c._inspectionTime===row.t&&q('[data-chart-tooltip]').textContent.includes('14.345 W'));

@@ -6,8 +6,8 @@
     "recharts": "3.11.3",
     "esbuild": "0.28.2"
   },
-  "renderer_sha256": "dd13d19787ac3e54a9d9df4abae78e7d72c8a42eae2a412c0bf50306284673f1",
-  "renderer_bytes": 625328,
+  "renderer_sha256": "c6dbf21d894e2418a35c57258db1bdf72d5a7db11efd8b32a5e3d26eda994a47",
+  "renderer_bytes": 625349,
   "inputs": {
     "node_modules/react/cjs/react.production.js": {
       "bytes": 18040,
@@ -15391,7 +15391,7 @@
       "format": "esm"
     },
     "power-chart.jsx": {
-      "bytes": 3032,
+      "bytes": 3053,
       "imports": [
         {
           "path": "node_modules/react/index.js",
@@ -15475,7 +15475,7 @@
           "bytesInOutput": 2835
         },
         "power-chart.jsx": {
-          "bytesInOutput": 2155
+          "bytesInOutput": 2176
         },
         "node_modules/recharts/es6/container/Surface.js": {
           "bytesInOutput": 1132
@@ -16237,7 +16237,7 @@
           "bytesInOutput": 230
         }
       },
-      "bytes": 625328
+      "bytes": 625349
     }
   }
 }
