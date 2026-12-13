@@ -306,7 +306,11 @@ function markup(){return `<style>${style}
 @container(max-width:650px){
  .port-watt{font-size:20px;white-space:nowrap}
  .port-watt small{font-size:11px}
- .port-status{gap:3px}
+ .port-card{grid-template-columns:70px minmax(0,1fr);padding-block:2px}
+ .port-top{grid-column:1/-1}
+ .port-status{gap:3px;white-space:normal;min-width:0;line-height:13px;justify-self:end}
+ .port-status span{white-space:normal;overflow-wrap:anywhere}
+ .chart-panel{padding-block:4px}
 }
 @container(max-width:349px){.port-status{grid-column:1/-1;grid-row:3}.metrics{grid-row:4}}
 .metrics>span:first-child{min-width:6ch}
