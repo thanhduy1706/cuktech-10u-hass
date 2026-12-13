@@ -26,6 +26,23 @@ for(const colorScheme of ['light','dark'])for(const [width,height,cardWidth] of 
  await page.locator('cuktech-studio [data-total]').waitFor();
  if(cardWidth)await page.locator('cuktech-studio').evaluate((e,w)=>{e.style.cssText=`display:block;width:${w}px;margin:auto`;},cardWidth);
  await page.waitForTimeout(300);
+ if(!cardWidth && [375,390,1440].includes(width)){
+  const settings=page.locator('cuktech-studio [data-settings]');
+  await settings.hover();await page.mouse.down();
+  assert.equal(await settings.evaluate(el=>getComputedStyle(el).transform),'none',label);
+  await page.mouse.move(0,0);await page.mouse.up();
+  const positions=await page.locator('cuktech-studio').evaluate(c=>{
+   const sensors=Object.entries(c._hass.states).filter(([id])=>id.startsWith('sensor.')&&id.endsWith('_power')).map(([,v])=>v);
+   const saved=sensors.map(v=>v.state);
+   try{return [0,9.8,108.5].map(w=>{
+    sensors.forEach(v=>v.state=String(w));c._tick();
+    return [...c.shadowRoot.querySelectorAll('[data-settings],.power .unit,.port-watt small,.chart-panel')].map(el=>{
+     const {x,y}=el.getBoundingClientRect();return [x,y];
+    });
+   });}finally{sensors.forEach((v,i)=>v.state=saved[i]);c._tick();}
+  });
+  for(const pos of positions)assert.deepEqual(pos,positions[0],label+' power layout shift');
+ }
  const closed=await page.evaluate(()=>{
   const c=document.querySelector('cuktech-studio'),s=c.shadowRoot,rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height};};
   return {available:innerHeight-c.getBoundingClientRect().top,card:rect(c),scrollHeight:document.documentElement.scrollHeight,sections:['.studio','.wrap','.summary','.port-grid','.chart-panel','.section-head','.history-actions','.history-tools','[data-view-range]','.plot','.axis-x','.chart-meta'].map(q=>({name:q,...rect(s.querySelector(q)),css:getComputedStyle(s.querySelector(q)).cssText,padding:getComputedStyle(s.querySelector(q)).padding,rows:getComputedStyle(s.querySelector(q)).gridTemplateRows})),ports:[...s.querySelectorAll('[data-port]')].map(e=>({port:e.dataset.port,...rect(e)}))};
